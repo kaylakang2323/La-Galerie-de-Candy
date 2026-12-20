@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>은서의 갤러리</title>
+<title>은서의 개인전</title>
+<meta name="application-name" content="은서의 개인전">
+<meta name="apple-mobile-web-app-title" content="은서의 개인전">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
@@ -2695,7 +2698,7 @@ function frame(now){
 }
 function applyLang(){
   var en=LANG==='en',g=function(id){return document.getElementById(id);};
-  document.documentElement.lang=en?'en':'ko';document.title=L('은서의 갤러리',"Candy's Gallery");
+  document.documentElement.lang=en?'en':'ko';document.title=L('은서의 개인전',"Candy's Solo Exhibition");
   canvas.setAttribute('aria-label',L('3D 전시 공간','3D exhibition space'));g('clk').setAttribute('aria-label',L('시간대','Time of day'));
   g('prev').setAttribute('aria-label',L('이전 작품','Previous artwork'));g('next').setAttribute('aria-label',L('다음 작품','Next artwork'));
   g('hint').textContent=L('드래그해서 둘러보고, 조이스틱으로 걸어 다녀요. 그림을 탭하면 가까이 다가가고, 고양이는 쓰다듬고, 새에게는 먹이를 줄 수 있어요. 유리문도 탭해서 열고 닫아요. 정원 서쪽으로 걸어가면 사막에 있는 은서의 캠핑카가 나와요. 음악은 처음 터치할 때 시작돼요.',"Drag to look around and use the joystick to walk. Tap a painting to step closer, a cat to pet it, a bird to feed it, and the glass doors to open or close them. Walk west past the garden to find Candy's camper in the desert. Music starts on your first touch.");

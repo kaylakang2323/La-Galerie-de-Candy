@@ -1,0 +1,10 @@
+{
+  "name": "은서의 개인전",
+  "short_name": "은서의 개인전",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#dbe8f1",
+  "theme_color": "#dbe8f1"
+}
