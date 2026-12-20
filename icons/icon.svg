@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#e9f3f9"/>
+      <stop offset="0.5" stop-color="#dbe8f1"/>
+      <stop offset="1" stop-color="#f6e9d9"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.26" cy="0.2" r="0.55">
+      <stop offset="0" stop-color="#fff7e6" stop-opacity="0.95"/>
+      <stop offset="0.55" stop-color="#fff1d6" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#fff1d6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="frame" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e0aa6b"/>
+      <stop offset="0.5" stop-color="#c88a4c"/>
+      <stop offset="1" stop-color="#a86c35"/>
+    </linearGradient>
+    <linearGradient id="canvas" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a9d2e4"/>
+      <stop offset="0.55" stop-color="#d7ebef"/>
+      <stop offset="1" stop-color="#fbe9cf"/>
+    </linearGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9cc9a8"/>
+      <stop offset="1" stop-color="#7fb08f"/>
+    </linearGradient>
+    <linearGradient id="star" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe9a6"/>
+      <stop offset="1" stop-color="#eeb44c"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f6b8a8"/>
+      <stop offset="1" stop-color="#f3cf8e"/>
+    </linearGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <clipPath id="canvasClip">
+      <rect x="176" y="196" width="160" height="132" rx="6"/>
+    </clipPath>
+  </defs>
+
+  <!-- warm sky light -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="url(#sun)"/>
+
+  <!-- gallery frame with soft shadow -->
+  <rect x="122" y="142" width="276" height="242" rx="26" fill="#3c5870" opacity="0.16" filter="url(#soft)"/>
+  <rect x="112" y="130" width="288" height="250" rx="24" fill="url(#frame)"/>
+  <rect x="112" y="130" width="288" height="250" rx="24" fill="none" stroke="#8f5d2d" stroke-opacity="0.55" stroke-width="4"/>
+  <rect x="128" y="146" width="256" height="218" rx="14" fill="#a86c35" opacity="0.55"/>
+  <!-- cream mat -->
+  <rect x="142" y="160" width="228" height="190" rx="10" fill="#fcf7ec"/>
+  <rect x="142" y="160" width="228" height="190" rx="10" fill="none" stroke="#e6d5b8" stroke-width="2"/>
+
+  <!-- childlike painting: sky, star, hill -->
+  <g clip-path="url(#canvasClip)">
+    <rect x="176" y="196" width="160" height="132" fill="url(#canvas)"/>
+    <circle cx="304" cy="232" r="34" fill="#ffe9a6" opacity="0.55" filter="url(#soft)"/>
+    <path d="M304 208 l8.8 20.4 22 2.2 -16.6 15.1 4.8 21.6 -19 -11.8 -19 11.8 4.8 -21.6 -16.6 -15.1 22 -2.2z" fill="url(#star)"/>
+    <circle cx="203" cy="222" r="3.4" fill="#ffffff" opacity="0.95"/>
+    <circle cx="222" cy="250" r="2.4" fill="#ffffff" opacity="0.85"/>
+    <circle cx="256" cy="216" r="2.6" fill="#ffffff" opacity="0.85"/>
+    <path d="M176 306 C 206 282 232 284 258 300 C 286 318 312 296 336 300 L336 328 L176 328 Z" fill="url(#hill)"/>
+    <path d="M176 318 C 212 304 250 312 282 320 C 302 325 320 320 336 322 L336 328 L176 328 Z" fill="#6f9f82"/>
+  </g>
+  <rect x="176" y="196" width="160" height="132" rx="6" fill="none" stroke="#f3e6cd" stroke-width="4"/>
+
+  <!-- sparkles around the frame -->
+  <g fill="#f0bf5a">
+    <path d="M76 104 q4 16 20 20 q-16 4 -20 20 q-4 -16 -20 -20 q16 -4 20 -20z"/>
+    <path d="M438 96 q3 12 15 15 q-12 3 -15 15 q-3 -12 -15 -15 q12 -3 15 -15z" fill="#f6d27f"/>
+    <path d="M436 398 q3 12 15 15 q-12 3 -15 15 q-3 -12 -15 -15 q12 -3 15 -15z" fill="#fff8e6"/>
+    <path d="M78 380 q2.5 10 12.5 12.5 q-10 2.5 -12.5 12.5 q-2.5 -10 -12.5 -12.5 q10 -2.5 12.5 -12.5z" fill="#f6d27f"/>
+  </g>
+  <g fill="#ffffff" opacity="0.9">
+    <circle cx="64" cy="176" r="4"/>
+    <circle cx="452" cy="178" r="3.4"/>
+    <circle cx="456" cy="300" r="3"/>
+    <circle cx="62" cy="286" r="3"/>
+  </g>
+</svg>
