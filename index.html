@@ -256,7 +256,10 @@ lawn.rotation.x=-Math.PI/2;lawn.position.y=-0.06;lawn.receiveShadow=true;scene.a
       m.rotation.y=r()*3;scene.add(m);
     }
   });
+  /* 구름: 페이드 끝지점을 투명(alpha 0)으로 두면 iOS WebGL에서 흰 RGB가 저알파 픽셀과 뭉개져 컬러 노이즈가 생겨요.
+     처음부터 끝까지 불투명한 검정 바탕에 흰 구름만 칠하고, 검정은 더하기(Additive) 블렌딩으로 사라지게 해요. */
   var cc=mkCanvas(256,128),cx=cc.getContext('2d');
+  cx.fillStyle='#000';cx.fillRect(0,0,256,128);
   [[70,70,52],[120,56,58],[170,70,50],[112,80,44],[205,82,32]].forEach(function(b){
     var g=cx.createRadialGradient(b[0],b[1],2,b[0],b[1],b[2]);
     g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(1,'rgba(255,255,255,0)');
@@ -264,7 +267,7 @@ lawn.rotation.x=-Math.PI/2;lawn.position.y=-0.06;lawn.receiveShadow=true;scene.a
   });
   var ct=new THREE.CanvasTexture(cc);
   for(i=0;i<9;i++){
-    var cmat=new THREE.MeshBasicMaterial({map:ct,transparent:true,depthWrite:false,fog:false,side:THREE.DoubleSide,opacity:.9});cmat.toneMapped=false;cloudMats.push(cmat);
+    var cmat=new THREE.MeshBasicMaterial({map:ct,transparent:true,depthWrite:false,fog:false,side:THREE.DoubleSide,opacity:1,blending:THREE.AdditiveBlending});cmat.toneMapped=false;cloudMats.push(cmat);
     var cl=new THREE.Mesh(new THREE.PlaneGeometry(150+r()*110,60+r()*30),cmat);
     cl.position.set(-420+i*105+r()*40,55+r()*70,300+r()*80);scene.add(cl);
   }
@@ -352,7 +355,7 @@ function updateSky(){
   var sv=sa>-.03;if(sv!==sun.visible)sun.visible=sv;var rv=day>.01;if(rv!==rake.visible)rake.visible=rv;
   waterU.uDay.value=day;bronze.envMapIntensity=.12+.88*day;
   updateStars(d,1-smooth(-.22,-.04,sa));
-  cloudMats.forEach(function(m){var k=.22+.78*day;m.color.setRGB(k,k,.3+.7*day);});
+  cloudMats.forEach(function(m){var k=.17+.83*day;m.color.setRGB(k,k,.18+.82*day);});
   stars.material.opacity=.4*(1-smooth(-.22,-.04,sa));
   if(clkTxt)clkTxt.textContent=two(Math.floor(hh))+':'+two(Math.floor((hh%1)*60))+L(' · 서울 · ',' · Seoul · ')+(timeOverride===null?L('실시간','Live'):L('직접 설정','Custom'));
 }
@@ -1096,7 +1099,7 @@ function updateCats(dt,tms){
 }
 
 /* ---------- 고양이 급수대 · 밥그릇 ---------- */
-var fountHit,FOUNT={x:7.2,z:2.1},BOWL={x:5.7,z:2.35,food:0},fountDrops=[],fountRings=[],bowlMound;
+var fountHit,FOUNT={x:11.6,z:2.45},BOWL={x:10.1,z:2.75,food:0},fountDrops=[],fountRings=[],bowlMound;
 (function(){
   var stone=new THREE.MeshPhongMaterial({color:0xdcd7cc,shininess:25,specular:0x2a2a2a,side:THREE.DoubleSide});
   var g=new THREE.Group();g.position.set(FOUNT.x,0,FOUNT.z);
@@ -1757,7 +1760,7 @@ var ART=[
   {title:"고양이 가족",t:"Cat Family",w:.90,h:1.08,a:"정은서",a_en:"Candy Chung",sz:"50 × 60 cm",y:"2026",mat:"캔버스에 아크릴, 점토",mat_en:"Acrylic and clay on canvas"},
   {title:"레이스 정원",t:"Lace Garden",w:.90,h:1.08,a:"정은서",a_en:"Candy Chung",sz:"50 × 60 cm",y:"2026",mat:"캔버스에 아크릴, 레이스, 종이 콜라주, 구슬, 글리터, 점토, 솜",mat_en:"Acrylic, lace, paper collage, beads, glitter, clay and cotton wadding on canvas"},
   {title:"생일 케이크",t:"Birthday Cake",w:.45,h:.54,a:"정은서",a_en:"Candy Chung",sz:"25 × 30 cm",y:"2026",mat:"캔버스에 아크릴, 플라스틱 오브제",mat_en:"Acrylic and plastic objects on canvas"},
-  {title:"인어의 여름 바다",t:"A Mermaid's Summer Sea",w:.45,h:.54,a:"정은서",a_en:"Candy Chung",sz:"25 × 30 cm",y:"2026",mat:"캔버스에 아크릴, 조개껍데기, 진주 구슬, 클레이, 레이스, 리본",mat_en:"Acrylic, seashells, pearls, clay, lace and ribbon on canvas"}
+  {title:"인어의 여름 바다",t:"A Mermaid's Summer Sea",w:.54,h:.72,a:"정은서",a_en:"Candy Chung",sz:"30 × 40 cm",y:"2026",mat:"캔버스에 아크릴, 조개껍데기, 진주 구슬, 클레이, 레이스, 리본",mat_en:"Acrylic, seashells, pearls, clay, lace and ribbon on canvas"}
 ];
 var XS=[-9,-6,-3,0,3,6,9,12];
 function AT(a){return LANG==='en'?a.t:a.title;}function AA(a){return LANG==='en'?(a.a_en||a.a):a.a;}function AM(a){return LANG==='en'?(a.mat_en||a.mat):a.mat;}
@@ -2461,7 +2464,7 @@ function updateCaption(){
   if(outside){
     var ds=Math.hypot(pos.x-SCULPT.x,pos.z-SCULPT.z),dp=Math.sqrt(inPond(pos.x,pos.z,POND.a,POND.b));
     key=Math.hypot(pos.x-CX,pos.z-CZ)<9?'cp':ds<4?'os':(dp<2.2?'op':(Math.hypot(pos.x-TREE.x,pos.z-TREE.z)<6.5?'ot':'og'));
-  }else key=winMode?'w':(Math.hypot(pos.x-1.5,pos.z-.6)<1.5?'cm':(pos.x>11.6&&-Math.sin(yaw)>(lastKey==='cw'?.3:.55))?'cw':(Math.hypot(pos.x-6.4,pos.z-2.2)<2.7?'cf':String(curIdx)));
+  }else key=winMode?'w':(Math.hypot(pos.x-1.5,pos.z-.6)<1.5?'cm':(Math.hypot(pos.x-10.8,pos.z-2.75)<2.25?'cf':(pos.x>11.6&&-Math.sin(yaw)>(lastKey==='cw'?.3:.55))?'cw':String(curIdx)));
   if(key===lastKey)return;lastKey=key;winBtn.style.display='';
   if(outside){
     winBtn.textContent=key==='ot'?L('새 먹이 주기','Feed birds'):L('잉어 먹이 주기','Feed koi');winBtn.style.display=(key==='os'||key==='cp')?'none':'';
