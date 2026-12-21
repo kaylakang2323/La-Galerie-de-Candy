@@ -73,7 +73,7 @@ body{margin:0;background:var(--sky);color:var(--ink);font-family:var(--font-ui);
       <div style="display:flex;gap:8px"><button class="mbtn" id="lang"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span id="langTxt">EN</span></button><button class="mbtn" id="mus"><svg viewBox="0 0 24 24"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span id="musTxt">음악 켜기</span></button></div>
     </div>
     <div class="clkpanel" id="clkPanel" hidden><label for="tm">시간</label><input id="tm" type="range" min="0" max="24" step="0.25" value="12"><button class="mbtn" id="clkLive">실시간</button></div>
-    <div class="hint" id="hint">드래그해서 둘러보고, 조이스틱으로 걸어 다녀요. 그림을 탭하면 가까이 다가가고, 고양이는 쓰다듬고, 새에게는 먹이를 줄 수 있어요. 유리문도 탭해서 열고 닫아요. 정원 서쪽으로 걸어가면 사막에 있는 은서의 캠핑카가 나와요. 음악은 처음 터치할 때 시작돼요.</div>
+    <div class="hint" id="hint">WASD로 걷고 방향키(← → ↑ ↓)로 둘러보며, 드래그(터치)로도 시선이 움직여요. 데스크톱에서는 빈 화면을 클릭해 마우스만으로 둘러보고 ESC로 풀어요. 조이스틱으로도 걸어 다녀요. 그림을 탭하면 가까이 다가가고, 고양이는 쓰다듬고, 새에게는 먹이를 줄 수 있어요. 유리문도 탭해서 열고 닫아요. 정원 서쪽으로 걸어가면 사막에 있는 은서의 캠핑카가 나와요. 음악은 처음 터치할 때 시작돼요.</div>
   </div>
   <div class="bottom">
     <div class="joy" id="joy" aria-label="이동 조이스틱"><div class="knob" id="knob"></div></div>
@@ -2393,27 +2393,52 @@ function socRender(dir){
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(socBoard);},1800);}
   if(document.readyState==='complete')later();else window.addEventListener('load',later);})();
 
-/* ---------- 입력 ---------- */
+/* ---------- 입력: 이야기 미술관(input.js)과 같은 방식 ----------
+   WASD 걷기 · 방향키(← → ↑ ↓) 시점 회전 · 드래그/터치 시선 회전(마우스 0.0028, 터치 0.0048 rad/px)
+   데스크톱 빈 곳 클릭 = Pointer Lock(마우스 0.0022 rad/px, ESC 해제) · 조이스틱으로도 걷기(속도는 그대로 2.4 units/s) */
+var LOOK_SENS={lock:.0022,drag:.0028,touch:.0048},KEY_LOOK_YAW=1.9,KEY_LOOK_PITCH=1.25,LOOK_PITCH_LIM=1.15,TAP_SLOP=12,TAP_MS=1500;
+var IS_TOUCH=(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches)||('ontouchstart' in window);
+var locked=false;
 var hintEl=document.getElementById('hint');
 function hideHint(){hintEl.classList.add('gone');}
+function isTypingTarget(el){return !!el&&(el.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName||''));}
+function requestLock(){if(IS_TOUCH||locked||!canvas.requestPointerLock)return false;try{var p=canvas.requestPointerLock();if(p&&p.catch)p.catch(function(){});return true;}catch(e){return false;}}
+function exitLock(){if(document.pointerLockElement){try{document.exitPointerLock();}catch(e){}}}
+document.addEventListener('pointerlockchange',function(){locked=document.pointerLockElement===canvas;});
+document.addEventListener('pointerlockerror',function(){locked=false;});
+document.addEventListener('mousemove',function(e){
+  if(!locked)return;
+  var dx=e.movementX||0,dy=e.movementY||0;
+  if(!dx&&!dy)return;
+  glide=null;
+  yaw-=dx*LOOK_SENS.lock;
+  pitch=Math.max(-LOOK_PITCH_LIM,Math.min(LOOK_PITCH_LIM,pitch-dy*LOOK_SENS.lock));
+});
 var look=null;
 canvas.addEventListener('pointerdown',function(e){
   if(look)return;
-  look={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now()};
-  canvas.setPointerCapture(e.pointerId);glide=null;hideHint();
+  if(e.button===2&&e.pointerType!=='touch')return;
+  look={id:e.pointerId,pt:e.pointerType||'mouse',x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),moved:0,lockTap:locked};
+  try{canvas.setPointerCapture(e.pointerId);}catch(x){}
+  glide=null;hideHint();
 });
 canvas.addEventListener('pointermove',function(e){
   if(!look||e.pointerId!==look.id)return;
-  yaw+=(e.clientX-look.x)*.0045;
-  pitch=Math.max(-.9,Math.min(.9,pitch+(e.clientY-look.y)*.0045));
-  look.x=e.clientX;look.y=e.clientY;
+  var dx=e.clientX-look.x,dy=e.clientY-look.y;
+  look.moved+=Math.abs(dx)+Math.abs(dy);look.x=e.clientX;look.y=e.clientY;
+  if(locked)return;
+  var s=look.pt==='touch'?LOOK_SENS.touch:LOOK_SENS.drag;
+  yaw-=dx*s;
+  pitch=Math.max(-LOOK_PITCH_LIM,Math.min(LOOK_PITCH_LIM,pitch-dy*s));
 });
 function endLook(e){
   if(!look||e.pointerId!==look.id)return;
-  var moved=Math.hypot(e.clientX-look.sx,e.clientY-look.sy),dt=performance.now()-look.t;
-  var tap=e.type==='pointerup'&&moved<8&&dt<400;
+  var moved=look.moved,dt=performance.now()-look.t,pt=look.pt,lockTap=look.lockTap;
+  var tap=e.type==='pointerup'&&moved<TAP_SLOP&&dt<TAP_MS;
   var cx=e.clientX,cy=e.clientY;look=null;
-  if(tap)pick(cx,cy);
+  if(!tap)return;
+  if(lockTap||locked){if(pick(window.innerWidth/2,window.innerHeight/2))exitLock();return;}
+  if(!pick(cx,cy)&&pt!=='touch')requestLock();
 }
 canvas.addEventListener('pointerup',endLook);
 canvas.addEventListener('pointercancel',endLook);
@@ -2423,20 +2448,20 @@ function pick(cx,cy){
   ndc.set(cx/window.innerWidth*2-1,-(cy/window.innerHeight)*2+1);
   ray.setFromCamera(ndc,camera);
   var list=pickables.concat([waterMesh,BALL.hit],TW_HITS,catHits,[bowlHit,fountHit],birdHits,doorHits,campHits,handBird&&handK>.5?[handHit]:[]),hit=ray.intersectObjects(list,false)[0];
-  if(!hit)return;
-  if(hit.object.userData.hand){releaseHand();return;}
-  if(hit.object.userData.bird){callBird(hit.object.userData.bird);hideHint();return;}
-  if(hit.object.userData.door){toggleDoors();hideHint();return;}
-  if(hit.object.userData.camp){campTap(hit.object.userData.camp,hit.object,hit);hideHint();return;}
-  if(hit.object.userData.social){socTap(hit.object.userData.social);hideHint();return;}
-  if(hit.object.userData.fountain){callDrink();hideHint();return;}
-  if(hit.object.userData.bowl){feedBowl();hideHint();return;}
-  if(hit.object.userData.ball){var bdx=BALL.x-pos.x,bdz=BALL.z-pos.z,bl=Math.hypot(bdx,bdz)||1;BALL.vx=bdx/bl*2.8;BALL.vz=bdz/bl*2.8;summonPlay(2);hideHint();return;}
-  if(hit.object.userData.wall){wallTap(hit.point);hideHint();return;}
-  if(hit.object.userData.scratch!==undefined){scratchTap(hit.object.userData.scratch);hideHint();return;}
-  if(hit.object.userData.cat){summonCat(hit.object.userData.cat);hideHint();return;}
-  if(hit.object===waterMesh){if(pos.z>3.7)feedAt(hit.point.x,hit.point.z);return;}
-  goArt(hit.object.userData.idx);
+  if(!hit)return false;
+  if(hit.object.userData.hand){releaseHand();return true;}
+  if(hit.object.userData.bird){callBird(hit.object.userData.bird);hideHint();return true;}
+  if(hit.object.userData.door){toggleDoors();hideHint();return true;}
+  if(hit.object.userData.camp){campTap(hit.object.userData.camp,hit.object,hit);hideHint();return true;}
+  if(hit.object.userData.social){socTap(hit.object.userData.social);hideHint();return true;}
+  if(hit.object.userData.fountain){callDrink();hideHint();return true;}
+  if(hit.object.userData.bowl){feedBowl();hideHint();return true;}
+  if(hit.object.userData.ball){var bdx=BALL.x-pos.x,bdz=BALL.z-pos.z,bl=Math.hypot(bdx,bdz)||1;BALL.vx=bdx/bl*2.8;BALL.vz=bdz/bl*2.8;summonPlay(2);hideHint();return true;}
+  if(hit.object.userData.wall){wallTap(hit.point);hideHint();return true;}
+  if(hit.object.userData.scratch!==undefined){scratchTap(hit.object.userData.scratch);hideHint();return true;}
+  if(hit.object.userData.cat){summonCat(hit.object.userData.cat);hideHint();return true;}
+  if(hit.object===waterMesh){if(pos.z>3.7)feedAt(hit.point.x,hit.point.z);return true;}
+  goArt(hit.object.userData.idx);return true;
 }
 
 var joy=document.getElementById('joy'),knob=document.getElementById('knob'),joyId=null,JR=40;
@@ -2449,8 +2474,14 @@ joy.addEventListener('pointerdown',function(e){joyId=e.pointerId;joy.setPointerC
 joy.addEventListener('pointermove',function(e){if(e.pointerId===joyId)joySet(e);});
 joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
 
-window.addEventListener('keydown',function(e){keys[e.key.toLowerCase()]=true;hideHint();});
-window.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;});
+window.addEventListener('keydown',function(e){
+  if(e.code==='Escape'){exitLock();return;}
+  if(isTypingTarget(e.target))return;
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].indexOf(e.code)>=0)e.preventDefault();
+  keys[e.code]=true;hideHint();
+});
+window.addEventListener('keyup',function(e){keys[e.code]=false;});
+window.addEventListener('blur',function(){for(var k in keys)keys[k]=false;});
 
 document.getElementById('prev').addEventListener('click',function(){goArt(curIdx-1);hideHint();});
 document.getElementById('next').addEventListener('click',function(){goArt(curIdx+1);hideHint();});
@@ -2671,13 +2702,12 @@ window.addEventListener('resize',resize);resize();
 var last=performance.now(),lastSky=0;
 function frame(now){
   var dt=Math.min(.05,(now-last)/1000);last=now;prevX=pos.x;prevZ=pos.z;if(now-lastSky>1000){lastSky=now;updateSky();}
-  var fwd=0,str=0,turn=0;
-  if(keys.w||keys.arrowup)fwd+=1;if(keys.s||keys.arrowdown)fwd-=1;
-  if(keys.d)str+=1;if(keys.a)str-=1;
-  if(keys.arrowleft||keys.q)turn+=1;if(keys.arrowright||keys.e)turn-=1;
+  var fwd=0,str=0,ky=((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)),kp=((keys.ArrowDown?1:0)-(keys.ArrowUp?1:0));
+  if(keys.KeyW)fwd+=1;if(keys.KeyS)fwd-=1;
+  if(keys.KeyD)str+=1;if(keys.KeyA)str-=1;
   if(Math.abs(jx)>.08||Math.abs(jy)>.08){fwd+=-jy;str+=jx;}
-  if(fwd||str||turn)glide=null;
-  yaw+=turn*1.6*dt;
+  if(fwd||str||ky||kp)glide=null;
+  if(ky||kp){yaw-=ky*KEY_LOOK_YAW*dt;pitch=Math.max(-LOOK_PITCH_LIM,Math.min(LOOK_PITCH_LIM,pitch-kp*KEY_LOOK_PITCH*dt));}
   if(glide){
     glide.t+=dt/glide.dur;var k=ease(Math.min(1,glide.t));
     pos.x=glide.x0+(glide.x1-glide.x0)*k;pos.z=glide.z0+(glide.z1-glide.z0)*k;
@@ -2711,7 +2741,7 @@ function applyLang(){
   document.documentElement.lang=en?'en':'ko';document.title=L('은서의 개인전',"Candy's Solo Exhibition");
   canvas.setAttribute('aria-label',L('3D 전시 공간','3D exhibition space'));g('clk').setAttribute('aria-label',L('시간대','Time of day'));
   g('prev').setAttribute('aria-label',L('이전 작품','Previous artwork'));g('next').setAttribute('aria-label',L('다음 작품','Next artwork'));
-  g('hint').textContent=L('드래그해서 둘러보고, 조이스틱으로 걸어 다녀요. 그림을 탭하면 가까이 다가가고, 고양이는 쓰다듬고, 새에게는 먹이를 줄 수 있어요. 유리문도 탭해서 열고 닫아요. 정원 서쪽으로 걸어가면 사막에 있는 은서의 캠핑카가 나와요. 음악은 처음 터치할 때 시작돼요.',"Drag to look around and use the joystick to walk. Tap a painting to step closer, a cat to pet it, a bird to feed it, and the glass doors to open or close them. Walk west past the garden to find Candy's camper in the desert. Music starts on your first touch.");
+  g('hint').textContent=L('WASD로 걷고 방향키(← → ↑ ↓)로 둘러보며, 드래그(터치)로도 시선이 움직여요. 데스크톱에서는 빈 화면을 클릭해 마우스만으로 둘러보고 ESC로 풀어요. 조이스틱으로도 걸어 다녀요. 그림을 탭하면 가까이 다가가고, 고양이는 쓰다듬고, 새에게는 먹이를 줄 수 있어요. 유리문도 탭해서 열고 닫아요. 정원 서쪽으로 걸어가면 사막에 있는 은서의 캠핑카가 나와요. 음악은 처음 터치할 때 시작돼요.',"Walk with WASD, look around with the arrow keys (← → ↑ ↓) or by dragging, and desktop users can click an empty spot to lock the mouse for looking (ESC releases it). You can also walk with the joystick. Tap a painting to step closer, a cat to pet it, a bird to feed it, and the glass doors to open or close them. Walk west past the garden to find Candy's camper in the desert. Music starts on your first touch.");
   var tl=document.querySelector('label[for="tm"]');if(tl)tl.textContent=L('시간','TIME');g('clkLive').textContent=L('실시간','Live');
   var fb=g('fallback');if(fb)fb.textContent=L('이 기기에서는 3D 화면을 지원하지 않아요. 다른 브라우저로 열어 주세요.','3D view is not available on this device. Please try another browser.');
   g('langTxt').textContent=en?'한국어':'EN';
